@@ -4,6 +4,8 @@ import { Layers, LogOut } from "lucide-react";
 
 import SummaryCards from "../components/SummaryCards";
 import JobsTable from "../components/JobsTable";
+import JobFilters from "../components/JobFilters";
+import Pagination from "../components/Pagination";
 
 import initialJobs from "../data/jobs.json";
 import type { Job } from "../types/job";
@@ -11,11 +13,85 @@ import type { Job } from "../types/job";
 function Dashboard() {
   const [jobs] = useState<Job[]>(initialJobs as Job[]);
 
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("All");
+  const [sortBy, setSortBy] = useState("default");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const pageSize = 10;
+
   const navigate = useNavigate();
 
   function handleLogout() {
     localStorage.removeItem("isLoggedIn");
     navigate("/login", { replace: true });
+  }
+
+  // Search by title or client
+  const searchedJobs = jobs.filter((job) =>
+    job.title.toLowerCase().includes(search.trim().toLowerCase()) ||
+    job.client.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  // Filter by status
+  const filteredJobs = searchedJobs.filter((job) =>
+    status === "All" || job.status === status
+  );
+
+  // Create a copy before sorting
+  const sortedJobs = [...filteredJobs];
+
+  if (sortBy === "budget-asc") {
+    sortedJobs.sort((a, b) => a.budget - b.budget);
+  }
+
+  if (sortBy === "budget-desc") {
+    sortedJobs.sort((a, b) => b.budget - a.budget);
+  }
+
+  if (sortBy === "date-asc") {
+    sortedJobs.sort((a, b) =>
+      a.dueDate.localeCompare(b.dueDate)
+    );
+  }
+
+  if (sortBy === "date-desc") {
+    sortedJobs.sort((a, b) =>
+      b.dueDate.localeCompare(a.dueDate)
+    );
+  }
+
+  // Pagination
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedJobs.length / pageSize)
+  );
+
+  const activePage = Math.min(currentPage, totalPages);
+
+  const startIndex = (activePage - 1) * pageSize;
+
+  const displayedJobs = sortedJobs.slice(
+    startIndex,
+    startIndex + pageSize
+  );
+
+  // Reset page when search changes
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setCurrentPage(1);
+  }
+
+  // Reset page when status changes
+  function handleStatusChange(value: string) {
+    setStatus(value);
+    setCurrentPage(1);
+  }
+
+  // Reset page when sorting changes
+  function handleSortChange(value: string) {
+    setSortBy(value);
+    setCurrentPage(1);
   }
 
   return (
@@ -54,12 +130,31 @@ function Dashboard() {
           <SummaryCards jobs={jobs} />
         </section>
 
-        <section className="mt-8">
-          <h2 className="mb-4 text-xl font-bold">
+        <section className="mt-8 space-y-4">
+
+          <h2 className="text-xl font-bold">
             All Jobs
           </h2>
 
-          <JobsTable jobs={jobs} />
+          <JobFilters
+            search={search}
+            status={status}
+            sortBy={sortBy}
+            onSearchChange={handleSearchChange}
+            onStatusChange={handleStatusChange}
+            onSortChange={handleSortChange}
+          />
+
+          <JobsTable jobs={displayedJobs} />
+
+          <Pagination
+            currentPage={activePage}
+            totalPages={totalPages}
+            totalJobs={sortedJobs.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+          />
+
         </section>
 
       </main>
