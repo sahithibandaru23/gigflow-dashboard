@@ -1,0 +1,27 @@
+[
+    {
+        "id": "1",
+        "title" : "frontend developer",
+        "client" : "google",
+        "status" : "Open" ,
+        "budget": 50000,
+        "dueDate" : "2027-02-20"
+    },
+    {
+        "id": "2",
+        "title" : "backend developer",
+        "client" : "amazon",
+        "status" : "Completed" ,
+        "budget": 60000,
+        "dueDate" : "2027-02-18"
+    },
+    {
+        "id": "3",
+        "title" : "full-stack developer",
+        "client" : "wipro",
+        "status" : "In Progress" ,
+        "budget": 70000,
+        "dueDate" : "2027-02-16"
+    }
+
+]
