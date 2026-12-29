@@ -1,44 +1,112 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Layers, LogOut } from "lucide-react";
+import { Layers, LogOut, Plus } from "lucide-react";
 
 import SummaryCards from "../components/SummaryCards";
 import JobsTable from "../components/JobsTable";
 import JobFilters from "../components/JobFilters";
 import Pagination from "../components/Pagination";
+import JobForm from "../components/JobForm";
+import DeleteDialog from "../components/DeleteDialog";
 
 import initialJobs from "../data/jobs.json";
 import type { Job } from "../types/job";
 
 function Dashboard() {
-  const [jobs] = useState<Job[]>(initialJobs as Job[]);
+  const [jobs, setJobs] = useState<Job[]>(
+    initialJobs as Job[]
+  );
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const pageSize = 10;
+  const [showForm, setShowForm] = useState(false);
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
+  const [deletingJob, setDeletingJob] = useState<Job | null>(null);
 
+  const [message, setMessage] = useState("");
+
+  const pageSize = 10;
   const navigate = useNavigate();
 
+  // Logout
   function handleLogout() {
     localStorage.removeItem("isLoggedIn");
     navigate("/login", { replace: true });
   }
 
-  // Search by title or client
+  // Open empty form
+  function handleAdd() {
+    setEditingJob(null);
+    setShowForm(true);
+    setMessage("");
+  }
+
+  // Open form with existing values
+  function handleEdit(job: Job) {
+    setEditingJob(job);
+    setShowForm(true);
+    setMessage("");
+  }
+
+  // Close form
+  function handleCloseForm() {
+    setShowForm(false);
+    setEditingJob(null);
+  }
+
+  // Add or update a job
+  function handleSave(job: Job) {
+    if (editingJob) {
+      setJobs((previousJobs) =>
+        previousJobs.map((item) =>
+          item.id === job.id ? job : item
+        )
+      );
+
+      setMessage("Job updated successfully.");
+    } else {
+      setJobs((previousJobs) => [job, ...previousJobs]);
+
+      setSearch("");
+      setStatus("All");
+      setSortBy("default");
+      setMessage("Job added successfully.");
+    }
+
+    setCurrentPage(1);
+    handleCloseForm();
+  }
+
+  // Delete selected job
+  function handleDelete() {
+    if (!deletingJob) return;
+
+    setJobs((previousJobs) =>
+      previousJobs.filter(
+        (job) => job.id !== deletingJob.id
+      )
+    );
+
+    setDeletingJob(null);
+    setCurrentPage(1);
+    setMessage("Job deleted successfully.");
+  }
+
+  // Search
   const searchedJobs = jobs.filter((job) =>
     job.title.toLowerCase().includes(search.trim().toLowerCase()) ||
     job.client.toLowerCase().includes(search.trim().toLowerCase())
   );
 
-  // Filter by status
+  // Filter
   const filteredJobs = searchedJobs.filter((job) =>
     status === "All" || job.status === status
   );
 
-  // Create a copy before sorting
+  // Sort
   const sortedJobs = [...filteredJobs];
 
   if (sortBy === "budget-asc") {
@@ -68,7 +136,6 @@ function Dashboard() {
   );
 
   const activePage = Math.min(currentPage, totalPages);
-
   const startIndex = (activePage - 1) * pageSize;
 
   const displayedJobs = sortedJobs.slice(
@@ -76,19 +143,16 @@ function Dashboard() {
     startIndex + pageSize
   );
 
-  // Reset page when search changes
   function handleSearchChange(value: string) {
     setSearch(value);
     setCurrentPage(1);
   }
 
-  // Reset page when status changes
   function handleStatusChange(value: string) {
     setStatus(value);
     setCurrentPage(1);
   }
 
-  // Reset page when sorting changes
   function handleSortChange(value: string) {
     setSortBy(value);
     setCurrentPage(1);
@@ -118,13 +182,44 @@ function Dashboard() {
 
       <main className="mx-auto max-w-7xl p-4 sm:p-6">
 
-        <h2 className="text-3xl font-bold text-slate-900">
-          Jobs Dashboard
-        </h2>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-        <p className="mt-2 text-slate-500">
-          View and manage all your jobs.
-        </p>
+          <div>
+            <h2 className="text-3xl font-bold text-slate-900">
+              Jobs Dashboard
+            </h2>
+
+            <p className="mt-2 text-slate-500">
+              View and manage all your jobs.
+            </p>
+          </div>
+
+          <button
+            onClick={handleAdd}
+            className="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700"
+          >
+            <Plus size={20} />
+            Add Job
+          </button>
+
+        </div>
+
+        {message && (
+          <div
+            role="status"
+            className="mt-4 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+          >
+            <span>{message}</span>
+
+            <button
+              onClick={() => setMessage("")}
+              aria-label="Dismiss message"
+              className="px-2 font-bold"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         <section className="mt-6">
           <SummaryCards jobs={jobs} />
@@ -145,7 +240,14 @@ function Dashboard() {
             onSortChange={handleSortChange}
           />
 
-          <JobsTable jobs={displayedJobs} />
+          <JobsTable
+            jobs={displayedJobs}
+            onEdit={handleEdit}
+            onDelete={(job) => {
+              setMessage("");
+              setDeletingJob(job);
+            }}
+          />
 
           <Pagination
             currentPage={activePage}
@@ -158,6 +260,22 @@ function Dashboard() {
         </section>
 
       </main>
+
+      {showForm && (
+        <JobForm
+          job={editingJob}
+          onSave={handleSave}
+          onClose={handleCloseForm}
+        />
+      )}
+
+      {deletingJob && (
+        <DeleteDialog
+          job={deletingJob}
+          onConfirm={handleDelete}
+          onClose={() => setDeletingJob(null)}
+        />
+      )}
 
     </div>
   );
