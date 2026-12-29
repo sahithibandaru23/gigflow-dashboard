@@ -28,6 +28,8 @@ function JobFilters({
         />
 
         <input
+          id="job-search"
+          name="search"
           type="search"
           aria-label="Search jobs"
           placeholder="Search by title or client..."
@@ -38,6 +40,8 @@ function JobFilters({
       </div>
 
       <select
+        id="job-status"
+        name="status"
         aria-label="Filter by status"
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
@@ -50,6 +54,8 @@ function JobFilters({
       </select>
 
       <select
+        id="job-sort"
+        name="sortBy"
         aria-label="Sort jobs"
         value={sortBy}
         onChange={(e) => onSortChange(e.target.value)}

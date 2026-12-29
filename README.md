@@ -1,75 +1,116 @@
-# React + TypeScript + Vite
+# GigFlow – Task Management Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+GigFlow is a responsive frontend task management dashboard for a gig-work platform. It allows administrators to view, organize and manage jobs through a centralized interface.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Mock login with email and password validation
+- Protected dashboard routes and logout
+- Dynamic job summary cards
+- 30 initial sample job records
+- Search by job title or client name
+- Filter jobs by status
+- Sort jobs by budget and due date
+- Pagination
+- Add, edit and delete jobs
+- Reusable job form with validation
+- Delete confirmation dialog
+- Loading, empty and error states
+- Data persistence using localStorage
+- Responsive desktop and mobile layouts
+- Password visibility toggle
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React.js
+- TypeScript
+- Tailwind CSS
+- Vite
+- React Router DOM
+- Lucide React
+- Local JSON
+- Browser localStorage
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Install the dependencies:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+    npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Start the development server:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+    npm run dev
 
-```
+Open http://localhost:5173 in your browser.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Demo Credentials
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- Email: admin@gigflow.example
+- Password: Admin@123
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project Structure
 
-```
+    src/
+    ├── components/
+    │   ├── SummaryCards.tsx
+    │   ├── JobsTable.tsx
+    │   ├── JobFilters.tsx
+    │   ├── JobForm.tsx
+    │   ├── Pagination.tsx
+    │   ├── DeleteDialog.tsx
+    │   └── ProtectedRoute.tsx
+    ├── pages/
+    │   ├── Login.tsx
+    │   └── Dashboard.tsx
+    ├── data/
+    │   └── jobs.json
+    ├── services/
+    │   └── jobService.ts
+    ├── types/
+    │   └── job.ts
+    ├── utils/
+    │   └── validation.ts
+    ├── App.tsx
+    ├── main.tsx
+    └── index.css
+
+## Design Decisions
+
+- React functional components and hooks are used for state management.
+- TypeScript provides type safety for job records and component props.
+- Reusable components separate dashboard functionality into smaller modules.
+- Tailwind CSS provides consistent styling and responsive layouts.
+- Search, filtering, sorting and pagination operate together on the job dataset.
+- A separate service handles local data retrieval and persistence.
+- LocalStorage preserves job changes across browser refreshes.
+
+## Build and Lint
+
+Create a production build:
+
+    npm run build
+
+Run ESLint:
+
+    npm run lint
+
+## Limitations
+
+- Authentication is simulated on the client side.
+- No backend or database is connected.
+- Data is stored locally in the browser.
+- Mock authentication is not intended for production use.
+
+## Future Improvements
+
+- Backend REST API integration
+- Secure authentication and authorization
+- Database integration
+- Unit and integration testing
+- Dark mode
+- Advanced analytics and reporting
+
+
+## Author
+
+Bandaru Sahithi

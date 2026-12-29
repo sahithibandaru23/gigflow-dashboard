@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Layers, LogOut, Plus } from "lucide-react";
+import {
+  Layers,
+  LogOut,
+  Plus,
+  LoaderCircle,
+  AlertCircle
+} from "lucide-react";
 
 import SummaryCards from "../components/SummaryCards";
 import JobsTable from "../components/JobsTable";
@@ -9,13 +15,15 @@ import Pagination from "../components/Pagination";
 import JobForm from "../components/JobForm";
 import DeleteDialog from "../components/DeleteDialog";
 
-import initialJobs from "../data/jobs.json";
+import { getJobs, saveJobs } from "../services/jobService";
 import type { Job } from "../types/job";
 
 function Dashboard() {
-  const [jobs, setJobs] = useState<Job[]>(
-    initialJobs as Job[]
-  );
+  const [jobs, setJobs] = useState<Job[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState("");
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
@@ -23,53 +31,106 @@ function Dashboard() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [showForm, setShowForm] = useState(false);
-  const [editingJob, setEditingJob] = useState<Job | null>(null);
-  const [deletingJob, setDeletingJob] = useState<Job | null>(null);
+
+  const [editingJob, setEditingJob] =
+    useState<Job | null>(null);
+
+  const [deletingJob, setDeletingJob] =
+    useState<Job | null>(null);
 
   const [message, setMessage] = useState("");
 
   const pageSize = 10;
   const navigate = useNavigate();
 
-  // Logout
+  // Load jobs
+  async function loadJobs() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await getJobs();
+      setJobs(data);
+    } catch {
+      setError("Unable to load jobs. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  
+  // Load data when dashboard opens
+  useEffect(() => {
+    getJobs()
+        .then((data) => {
+        setJobs(data);
+        })
+        .catch(() => {
+        setError("Unable to load jobs. Please try again.");
+        })
+        .finally(() => {
+        setLoading(false);
+        });
+    }, []);
+
+  // Save changes and update state
+  function updateJobs(updatedJobs: Job[]) {
+    try {
+      saveJobs(updatedJobs);
+      setJobs(updatedJobs);
+      setSaveError("");
+      return true;
+    } catch {
+      setSaveError("Unable to save changes. Please try again.");
+      return false;
+    }
+  }
+
   function handleLogout() {
     localStorage.removeItem("isLoggedIn");
     navigate("/login", { replace: true });
   }
 
-  // Open empty form
   function handleAdd() {
     setEditingJob(null);
     setShowForm(true);
     setMessage("");
+    setSaveError("");
   }
 
-  // Open form with existing values
   function handleEdit(job: Job) {
     setEditingJob(job);
     setShowForm(true);
     setMessage("");
+    setSaveError("");
   }
 
-  // Close form
   function handleCloseForm() {
     setShowForm(false);
     setEditingJob(null);
   }
 
-  // Add or update a job
   function handleSave(job: Job) {
-    if (editingJob) {
-      setJobs((previousJobs) =>
-        previousJobs.map((item) =>
-          item.id === job.id ? job : item
-        )
-      );
+    let updatedJobs: Job[];
 
+    if (editingJob) {
+      updatedJobs = jobs.map((item) =>
+        item.id === job.id ? job : item
+      );
+    } else {
+      updatedJobs = [job, ...jobs];
+    }
+
+    const saved = updateJobs(updatedJobs);
+
+    if (!saved) {
+      handleCloseForm();
+      return;
+    }
+
+    if (editingJob) {
       setMessage("Job updated successfully.");
     } else {
-      setJobs((previousJobs) => [job, ...previousJobs]);
-
       setSearch("");
       setStatus("All");
       setSortBy("default");
@@ -80,25 +141,31 @@ function Dashboard() {
     handleCloseForm();
   }
 
-  // Delete selected job
   function handleDelete() {
     if (!deletingJob) return;
 
-    setJobs((previousJobs) =>
-      previousJobs.filter(
-        (job) => job.id !== deletingJob.id
-      )
+    const updatedJobs = jobs.filter(
+      (job) => job.id !== deletingJob.id
     );
 
+    const saved = updateJobs(updatedJobs);
+
     setDeletingJob(null);
+
+    if (!saved) return;
+
     setCurrentPage(1);
     setMessage("Job deleted successfully.");
   }
 
   // Search
   const searchedJobs = jobs.filter((job) =>
-    job.title.toLowerCase().includes(search.trim().toLowerCase()) ||
-    job.client.toLowerCase().includes(search.trim().toLowerCase())
+    job.title.toLowerCase().includes(
+      search.trim().toLowerCase()
+    ) ||
+    job.client.toLowerCase().includes(
+      search.trim().toLowerCase()
+    )
   );
 
   // Filter
@@ -135,7 +202,11 @@ function Dashboard() {
     Math.ceil(sortedJobs.length / pageSize)
   );
 
-  const activePage = Math.min(currentPage, totalPages);
+  const activePage = Math.min(
+    currentPage,
+    totalPages
+  );
+
   const startIndex = (activePage - 1) * pageSize;
 
   const displayedJobs = sortedJobs.slice(
@@ -166,7 +237,9 @@ function Dashboard() {
 
           <div className="flex items-center gap-2 text-indigo-600">
             <Layers size={28} />
-            <h1 className="text-2xl font-bold">GigFlow</h1>
+            <h1 className="text-2xl font-bold">
+              GigFlow
+            </h1>
           </div>
 
           <button
@@ -196,7 +269,8 @@ function Dashboard() {
 
           <button
             onClick={handleAdd}
-            className="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700"
+            disabled={loading || Boolean(error)}
+            className="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
           >
             <Plus size={20} />
             Add Job
@@ -214,50 +288,109 @@ function Dashboard() {
             <button
               onClick={() => setMessage("")}
               aria-label="Dismiss message"
-              className="px-2 font-bold"
             >
               ×
             </button>
           </div>
         )}
 
-        <section className="mt-6">
-          <SummaryCards jobs={jobs} />
-        </section>
+        {saveError && (
+          <div
+            role="alert"
+            className="mt-4 rounded-lg bg-red-50 p-3 text-red-600"
+          >
+            {saveError}
+          </div>
+        )}
 
-        <section className="mt-8 space-y-4">
+        {/* Loading state */}
+        {loading && (
+          <div
+            role="status"
+            className="mt-6 flex flex-col items-center justify-center rounded-xl bg-white p-16"
+          >
+            <LoaderCircle
+              size={36}
+              className="animate-spin text-indigo-600"
+            />
 
-          <h2 className="text-xl font-bold">
-            All Jobs
-          </h2>
+            <p className="mt-4 text-slate-500">
+              Loading jobs...
+            </p>
+          </div>
+        )}
 
-          <JobFilters
-            search={search}
-            status={status}
-            sortBy={sortBy}
-            onSearchChange={handleSearchChange}
-            onStatusChange={handleStatusChange}
-            onSortChange={handleSortChange}
-          />
+        {/* Error state */}
+        {!loading && error && (
+          <div
+            role="alert"
+            className="mt-6 flex flex-col items-center rounded-xl border border-red-200 bg-white p-12"
+          >
+            <AlertCircle
+              size={36}
+              className="text-red-600"
+            />
 
-          <JobsTable
-            jobs={displayedJobs}
-            onEdit={handleEdit}
-            onDelete={(job) => {
-              setMessage("");
-              setDeletingJob(job);
-            }}
-          />
+            <h3 className="mt-4 text-lg font-bold">
+              Something went wrong
+            </h3>
 
-          <Pagination
-            currentPage={activePage}
-            totalPages={totalPages}
-            totalJobs={sortedJobs.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-          />
+            <p className="mt-2 text-center text-slate-500">
+              {error}
+            </p>
 
-        </section>
+            <button
+              onClick={loadJobs}
+              className="mt-5 rounded-lg bg-indigo-600 px-5 py-2 text-white"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {/* Success state */}
+        {!loading && !error && (
+          <>
+            <section className="mt-6">
+              <SummaryCards jobs={jobs} />
+            </section>
+
+            <section className="mt-8 space-y-4">
+
+              <h2 className="text-xl font-bold">
+                All Jobs
+              </h2>
+
+              <JobFilters
+                search={search}
+                status={status}
+                sortBy={sortBy}
+                onSearchChange={handleSearchChange}
+                onStatusChange={handleStatusChange}
+                onSortChange={handleSortChange}
+              />
+
+              <JobsTable
+                jobs={displayedJobs}
+                onEdit={handleEdit}
+                onDelete={(job) => {
+                  setMessage("");
+                  setSaveError("");
+                  setDeletingJob(job);
+                }}
+              />
+
+              <Pagination
+                currentPage={activePage}
+                totalPages={totalPages}
+                totalJobs={sortedJobs.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+              />
+
+            </section>
+          </>
+        )}
 
       </main>
 
