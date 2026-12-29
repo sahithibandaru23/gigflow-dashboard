@@ -1,27 +1,32 @@
 [
-    {
-        "id": "1",
-        "title" : "frontend developer",
-        "client" : "google",
-        "status" : "Open" ,
-        "budget": 50000,
-        "dueDate" : "2027-02-20"
-    },
-    {
-        "id": "2",
-        "title" : "backend developer",
-        "client" : "amazon",
-        "status" : "Completed" ,
-        "budget": 60000,
-        "dueDate" : "2027-02-18"
-    },
-    {
-        "id": "3",
-        "title" : "full-stack developer",
-        "client" : "wipro",
-        "status" : "In Progress" ,
-        "budget": 70000,
-        "dueDate" : "2027-02-16"
-    }
-
+  {"id":"1","title":"Frontend Developer","client":"Google","status":"Open","budget":50000,"dueDate":"2027-02-20"},
+  {"id":"2","title":"Backend Developer","client":"Amazon","status":"Completed","budget":60000,"dueDate":"2027-02-18"},
+  {"id":"3","title":"Full-stack Developer","client":"Wipro","status":"In Progress","budget":70000,"dueDate":"2027-02-16"},
+  {"id":"4","title":"Website Redesign","client":"Infosys","status":"Open","budget":35000,"dueDate":"2027-01-15"},
+  {"id":"5","title":"Mobile App Testing","client":"TCS","status":"Completed","budget":25000,"dueDate":"2027-01-18"},
+  {"id":"6","title":"UI Design","client":"Adobe","status":"In Progress","budget":40000,"dueDate":"2027-01-20"},
+  {"id":"7","title":"API Integration","client":"Microsoft","status":"Open","budget":45000,"dueDate":"2027-01-22"},
+  {"id":"8","title":"Content Writing","client":"Flipkart","status":"Completed","budget":12000,"dueDate":"2027-01-10"},
+  {"id":"9","title":"Database Migration","client":"Oracle","status":"In Progress","budget":65000,"dueDate":"2027-02-05"},
+  {"id":"10","title":"Logo Design","client":"Swiggy","status":"Open","budget":15000,"dueDate":"2027-01-12"},
+  {"id":"11","title":"Dashboard Development","client":"Deloitte","status":"In Progress","budget":55000,"dueDate":"2027-02-10"},
+  {"id":"12","title":"SEO Optimization","client":"Zomato","status":"Completed","budget":18000,"dueDate":"2027-01-08"},
+  {"id":"13","title":"React Development","client":"Accenture","status":"Open","budget":48000,"dueDate":"2027-02-12"},
+  {"id":"14","title":"Data Analysis","client":"IBM","status":"In Progress","budget":42000,"dueDate":"2027-01-28"},
+  {"id":"15","title":"Landing Page Design","client":"Paytm","status":"Completed","budget":22000,"dueDate":"2027-01-19"},
+  {"id":"16","title":"Python Automation","client":"Capgemini","status":"Open","budget":38000,"dueDate":"2027-02-15"},
+  {"id":"17","title":"Software Testing","client":"Cognizant","status":"In Progress","budget":30000,"dueDate":"2027-01-25"},
+  {"id":"18","title":"Product Photography","client":"Myntra","status":"Completed","budget":16000,"dueDate":"2027-01-14"},
+  {"id":"19","title":"Cloud Deployment","client":"Amazon","status":"Open","budget":75000,"dueDate":"2027-02-25"},
+  {"id":"20","title":"UX Research","client":"Google","status":"In Progress","budget":32000,"dueDate":"2027-02-08"},
+  {"id":"21","title":"Email Template Design","client":"Zoho","status":"Completed","budget":10000,"dueDate":"2027-01-09"},
+  {"id":"22","title":"Payment Integration","client":"Razorpay","status":"Open","budget":52000,"dueDate":"2027-02-22"},
+  {"id":"23","title":"Performance Optimization","client":"Microsoft","status":"In Progress","budget":46000,"dueDate":"2027-02-18"},
+  {"id":"24","title":"Technical Documentation","client":"Infosys","status":"Completed","budget":14000,"dueDate":"2027-01-16"},
+  {"id":"25","title":"Next.js Development","client":"Wipro","status":"Open","budget":58000,"dueDate":"2027-03-01"},
+  {"id":"26","title":"Accessibility Testing","client":"Adobe","status":"In Progress","budget":28000,"dueDate":"2027-02-09"},
+  {"id":"27","title":"Social Media Design","client":"Swiggy","status":"Completed","budget":19000,"dueDate":"2027-01-21"},
+  {"id":"28","title":"Authentication Module","client":"TCS","status":"Open","budget":44000,"dueDate":"2027-02-26"},
+  {"id":"29","title":"Reporting Dashboard","client":"Deloitte","status":"In Progress","budget":62000,"dueDate":"2027-03-05"},
+  {"id":"30","title":"Bug Fixing","client":"Accenture","status":"Open","budget":24000,"dueDate":"2027-02-14"}
 ]
