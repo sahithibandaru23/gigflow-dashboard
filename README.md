@@ -2,6 +2,11 @@
 
 GigFlow is a responsive frontend task management dashboard for a gig-work platform. It allows administrators to view, organize and manage jobs through a centralized interface.
 
+## Live Demo
+
+- Live Application: [GigFlow Dashboard](https://new-gigflow-dashboard.vercel.app/)
+- GitHub Repository: [Source Code](https://github.com/sahithibandaru23/gigflow-dashboard)
+
 ## Features
 
 - Mock login with email and password validation
